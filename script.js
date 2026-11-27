@@ -75,11 +75,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function saveToStorage() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+    // 容量オーバーやプライベートモードなどで保存に失敗すると例外が投げられる。
+    // try/catch で受け止めることで、保存できなくてもアプリ自体は動き続ける。
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+    } catch (error) {
+      console.warn('習慣データを保存できませんでした', error);
+    }
   }
 
   function generateId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    // Date.now() は同じミリ秒内に連続で呼ぶと同じ値になりうるため、
+    // 毎回ほぼ確実に異なる値を返す crypto.randomUUID() を使う
+    return crypto.randomUUID();
   }
 
   // ── Habit operations ───────────────────────────
